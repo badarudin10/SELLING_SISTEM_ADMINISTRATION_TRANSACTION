@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Selling SPG - Aplikasi Pelaporan Harian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS (XLSX) untuk Export Excel dengan Rumus -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- html2pdf.js untuk Export PDF langsung -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Styling khusus input tabel agar menyatu dan rapi */
+        .table-input {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 0.375rem;
+            padding: 0.375rem 0.5rem;
+            transition: all 0.15s ease;
+        }
+        .table-input:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+        .table-input:focus {
+            outline: none;
+            border-color: #0284c7;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Styling untuk Print / PDF */
+        @media print {
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+        }
+        /* Area PDF disembunyikan di layar utama, ditampilkan saat cetak/ekspor */
+        #pdf-template-wrapper {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 210mm;
+            background: #ffffff;
+            z-index: -1;
+        }
+        @media print {
+            #pdf-template-wrapper {
+                position: static !important;
+                left: 0 !important;
+                width: 100% !important;
+                z-index: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Modal Konfirmasi Reset -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="p-2 bg-amber-50 rounded-xl"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+                <h3 class="font-bold text-lg text-slate-900">Reset Data Awal?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">Semua perubahan yang belum diekspor akan dikembalikan ke data bawaan (Wahyuni Ulfah - Almon). Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar Utama -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Brand Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Laporan Selling SPG</h1>
+                        <p class="text-xs text-slate-400">Sistem Rekap Penjualan, Stok, Sampling & Gimmick</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Export Excel, CSV, PDF, Print) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Export Excel</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span>CSV</span>
+                    </button>
+                    <button onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download PDF</span>
+                    </button>
+                    <button onclick="printBrowser()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium border border-white/15 transition active:scale-95" title="Cetak via Browser">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs sm:text-sm font-medium border border-rose-400/20 transition active:scale-95" title="Reset ke Data Awal">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama (UI Interaktif) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
+
+        <!-- 1. Informasi Laporan (Header Editable) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-4 h-4 text-sky-600"></i>
+                    Informasi Laporan
+                </h2>
+                <span id="autosave-status" class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan otomatis
+                </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama SPG</label>
+                    <input type="text" id="input-spg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Masukkan nama SPG">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Store / Toko</label>
+                    <input type="text" id="input-store" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Masukkan nama store">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Hari / Tanggal</label>
+                    <div class="flex flex-col gap-1">
+                        <input type="date" id="input-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                        <span id="display-date-indo" class="text-xs text-slate-500 font-medium pl-1"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Dashboard Ringkasan Otomatis -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Total Transaksi</span>
+                    <div class="p-2 bg-emerald-500/20 rounded-xl text-emerald-400"><i data-lucide="banknote" class="w-5 h-5"></i></div>
+                </div>
+                <div id="dash-total-rp" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-400">Rp 0</div>
+                <p class="text-xs text-slate-400 mt-1">Akumulasi seluruh kategori produk</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Qty Terjual</span>
+                    <div class="p-2 bg-sky-50 rounded-xl text-sky-600"><i data-lucide="shopping-bag" class="w-5 h-5"></i></div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="dash-total-sold" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                    <span class="text-xs font-medium text-slate-500">pcs / pack</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Total unit keluar hari ini</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Sisa Stok Akhir</span>
+                    <div class="p-2 bg-indigo-50 rounded-xl text-indigo-600"><i data-lucide="package-check" class="w-5 h-5"></i></div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="dash-total-stock" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                    <span class="text-xs font-medium text-slate-500">pcs / pack</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Sisa stok siap jual di store</p>
+            </div>
+        </section>
+
+        <!-- 3. Tabel Stok & Penjualan per Kategori -->
+        <div id="categories-container" class="space-y-5">
+            <!-- Kategori di-render secara dinamis oleh JavaScript -->
+        </div>
+
+        <!-- 4 & 5. Sampling & Gimmick Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Sampling yang Keluar -->
+            <section class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                        Sampling Keluar
+                    </h2>
+                    <span id="total-sampling-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Total: 0</span>
+                </div>
+                <div id="sampling-container" class="space-y-3 flex-1">
+                    <!-- Di-render dinamis -->
+                </div>
+            </section>
+
+            <!-- Gimmick yang Keluar -->
+            <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <i data-lucide="gift" class="w-4 h-4 text-pink-500"></i>
+                        Gimmick yang Keluar
+                    </h2>
+                    <span id="total-gimmick-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200">Total: 0</span>
+                </div>
+                <div id="gimmick-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    <!-- Di-render dinamis -->
+                </div>
+            </section>
+        </div>
+
+        <!-- 6. Catatan Store -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2 mb-4">
+                <i data-lucide="message-square-text" class="w-4 h-4 text-sky-600"></i>
+                Catatan Store
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kendala di Store</label>
+                    <textarea id="note-kendala" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Catat kendala stok, display, atau lainnya..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Input / Masukan</label>
+                    <textarea id="note-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Catat masukan atau kebutuhan toko..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Promo Kompetitif</label>
+                    <textarea id="note-promo" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Catat promo kompetitor di sekitar store..."></textarea>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print mt-8">
+        Laporan Selling SPG &copy; 2026 &bull; Data tersimpan aman secara lokal di perangkat Anda.
+    </footer>
+
+    <!-- TEMPLATE KHUSUS PDF / PRINT A4 (Tersembunyi di layar, muncul saat cetak/download PDF) -->
+    <div id="pdf-template-wrapper">
+        <div id="print-area" class="p-6 bg-white text-slate-900" style="font-family: 'Inter', Arial, sans-serif;">
+            <!-- Konten PDF di-render otomatis sebelum proses print/download -->
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DATA AWAL (DEFAULT DATA)
+        // ============================================================
+        const STORAGE_KEY = 'laporan_selling_spg_v1';
+
+        const DEFAULT_DATA = {
+            header: {
+                spg: 'Wahyuni Ulfah',
+                store: 'Almon',
+                date: '2026-11-29'
+            },
+            categories: [
+                {
+                    id: 'cat-1',
+                    name: 'Baby Happy Regular',
+                    items: [
+                        { id: 'r1', size: 'S isi 40', stockStart: 52, sold: 25, price: 40500 },
+                        { id: 'r2', size: 'M isi 32', stockStart: 269, sold: 40, price: 42000 },
+                        { id: 'r3', size: 'L isi 28', stockStart: 284, sold: 37, price: 42000 },
+                        { id: 'r4', size: 'XL isi 26', stockStart: 34, sold: 16, price: 45000 },
+                        { id: 'r5', size: 'XXL isi 24', stockStart: 58, sold: 14, price: 45000 },
+                        { id: 'r6', size: 'M isi 20', stockStart: 0, sold: 0, price: 0 },
+                        { id: 'r7', size: 'L isi 20', stockStart: 0, sold: 0, price: 0 },
+                        { id: 'r8', size: 'XL isi 20', stockStart: 0, sold: 0, price: 0 }
+                    ]
+                },
+                {
+                    id: 'cat-2',
+                    name: 'Baby Happy Jumbo',
+                    items: [
+                        { id: 'j1', size: 'S isi 56', stockStart: 30, sold: 10, price: 59500 },
+                        { id: 'j2', size: 'M isi 48', stockStart: 25, sold: 10, price: 59500 },
+                        { id: 'j3', size: 'L isi 42', stockStart: 20, sold: 12, price: 59500 },
+                        { id: 'j4', size: 'XL isi 38', stockStart: 30, sold: 8, price: 63000 },
+                        { id: 'j5', size: 'XXL isi 34', stockStart: 35, sold: 6, price: 63000 }
+                    ]
+                },
+                {
+                    id: 'cat-3',
+                    name: 'Pinkfong',
+                    items: [
+                        { id: 'p1', size: 'M isi 32', stockStart: 0, sold: 0, price: 0 },
+                        { id: 'p2', size: 'L isi 28', stockStart: 0, sold: 0, price: 0 }
+                    ]
+                },
+                {
+                    id: 'cat-4',
+                    name: 'Soft and Comfort',
+                    items: []
+                }
+            ],
+            sampling: [
+                { id: 's-m', label: 'Size M', qty: 0 },
+                { id: 's-l', label: 'Size L', qty: 0 },
+                { id: 's-xl', label: 'Size XL', qty: 0 }
+            ],
+            gimmicks: [
+                'Puzzle', 'Payung Lipat', 'Botol Susu', 'Handuk Kecil',
+                'Handuk Besar', 'Tempat Makan', 'Kaos', 'Tote Bag',
+                'Termos', 'Dompet Dpt', 'Tas', 'Pouch Bening',
+                'Perlac', 'Mangkok Kecil', 'Lunch Box', 'Gelas Kaca',
+                'Dompet Diapers', 'Tas Travel'
+            ].map((name, idx) => ({ id: `g-${idx}`, name, qty: 0 })),
+            notes: {
+                kendala: '',
+                input: '',
+                promo: ''
+            }
+        };
+
+        let appData = loadData();
+
+        // ============================================================
+        // 2. FUNGSI HELPER & STORAGE
+        // ============================================================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                const status = document.getElementById('autosave-status');
+                status.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan (${new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})})`;
+                lucide.createIcons();
+            } catch (e) {
+                console.error('Gagal menyimpan:', e);
+            }
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+        }
+
+        function formatTanggalIndo(dateStr) {
+            if (!dateStr) return '-';
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return dateStr;
+            return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-slate-900 text-white' : 'bg-rose-600 text-white';
+            toast.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 text-emerald-400"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================================
+        // 3. RENDER UI INTERAKTIF
+        // ============================================================
+        function renderAll() {
+            // Header
+            document.getElementById('input-spg').value = appData.header.spg;
+            document.getElementById('input-store').value = appData.header.store;
+            document.getElementById('input-date').value = appData.header.date;
+            document.getElementById('display-date-indo').textContent = formatTanggalIndo(appData.header.date);
+
+            // Notes
+            document.getElementById('note-kendala').value = appData.notes.kendala;
+            document.getElementById('note-input').value = appData.notes.input;
+            document.getElementById('note-promo').value = appData.notes.promo;
+
+            renderCategories();
+            renderSampling();
+            renderGimmicks();
+            updateTotals();
+            lucide.createIcons();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+
+            appData.categories.forEach((cat, catIdx) => {
+                let catSubtotal = 0;
+                let catSold = 0;
+                cat.items.forEach(item => {
+                    catSubtotal += (Number(item.sold) || 0) * (Number(item.price) || 0);
+                    catSold += Number(item.sold) || 0;
+                });
+
+                const section = document.createElement('section');
+                section.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden';
+                section.innerHTML = `
+                    <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center">${catIdx + 1}</span>
+                            <h3 class="font-bold text-slate-800 text-sm sm:text-base">${cat.name}</h3>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                                Terjual: <strong class="text-sky-700" id="cat-sold-${cat.id}">${catSold}</strong> | Subtotal: <strong class="text-emerald-700" id="cat-sub-${cat.id}">${formatRupiah(catSubtotal)}</strong>
+                            </span>
+                            <button onclick="addItem('${cat.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition active:scale-95">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Item
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="bg-slate-100/70 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-2.5 px-4 w-10 text-center">No</th>
+                                    <th class="py-2.5 px-3">Produk / Ukuran</th>
+                                    <th class="py-2.5 px-3 w-28 text-right">Stok Awal</th>
+                                    <th class="py-2.5 px-3 w-28 text-right">Terjual</th>
+                                    <th class="py-2.5 px-3 w-36 text-right">Harga Satuan (Rp)</th>
+                                    <th class="py-2.5 px-3 w-40 text-right">Subtotal (Rp)</th>
+                                    <th class="py-2.5 px-3 w-28 text-right">Stok Akhir</th>
+                                    <th class="py-2.5 px-3 w-12 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${cat.items.length === 0 ? `
+                                    <tr>
+                                        <td colspan="8" class="py-6 text-center text-slate-400 text-xs">
+                                            Belum ada item di kategori ini. Klik tombol <strong>"+ Tambah Item"</strong> untuk menambahkan produk.
+                                        </td>
+                                    </tr>
+                                ` : cat.items.map((item, idx) => {
+                                    const subtotal = (Number(item.sold) || 0) * (Number(item.price) || 0);
+                                    const stockEnd = (Number(item.stockStart) || 0) - (Number(item.sold) || 0);
+                                    const endClass = stockEnd < 0 ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold';
+                                    return `
+                                        <tr class="hover:bg-slate-50/80 transition">
+                                            <td class="py-2 px-4 text-center text-xs text-slate-400 font-medium">${idx + 1}</td>
+                                            <td class="py-2 px-3">
+                                                <input type="text" value="${item.size}" onchange="updateItem('${cat.id}', '${item.id}', 'size', this.value)" class="table-input font-medium text-slate-800" placeholder="Nama / Ukuran">
+                                            </td>
+                                            <td class="py-2 px-3">
+                                                <input type="number" min="0" value="${item.stockStart}" oninput="updateItem('${cat.id}', '${item.id}', 'stockStart', this.value)" class="table-input text-right tabular-nums">
+                                            </td>
+                                            <td class="py-2 px-3">
+                                                <input type="number" min="0" value="${item.sold}" oninput="updateItem('${cat.id}', '${item.id}', 'sold', this.value)" class="table-input text-right font-semibold text-sky-700 tabular-nums">
+                                            </td>
+                                            <td class="py-2 px-3">
+                                                <input type="number" min="0" value="${item.price}" oninput="updateItem('${cat.id}', '${item.id}', 'price', this.value)" class="table-input text-right tabular-nums">
+                                            </td>
+                                            <td class="py-2 px-3 text-right font-semibold text-emerald-700 tabular-nums" id="sub-${item.id}">${formatRupiah(subtotal)}</td>
+                                            <td class="py-2 px-3 text-right tabular-nums ${endClass}" id="end-${item.id}">${stockEnd}</td>
+                                            <td class="py-2 px-3 text-center">
+                                                <button onclick="deleteItem('${cat.id}', '${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus item">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                container.appendChild(section);
+            });
+        }
+
+        function renderSampling() {
+            const container = document.getElementById('sampling-container');
+            container.innerHTML = appData.sampling.map(s => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-sm font-semibold text-slate-700">${s.label}</span>
+                    <div class="flex items-center gap-2">
+                        <input type="number" min="0" value="${s.qty}" oninput="updateSampling('${s.id}', this.value)" class="w-20 px-2.5 py-1.5 text-right text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <span class="text-xs text-slate-500">pcs</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGimmicks() {
+            const container = document.getElementById('gimmick-container');
+            container.innerHTML = appData.gimmicks.map(g => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-1">
+                    <label class="text-xs font-semibold text-slate-600 truncate" title="${g.name}">${g.name}</label>
+                    <input type="number" min="0" value="${g.qty}" oninput="updateGimmick('${g.id}', this.value)" class="w-full px-2.5 py-1.5 text-right text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-pink-500">
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // 4. EVENT HANDLERS & KALKULASI REAL-TIME
+        // ============================================================
+        document.getElementById('input-spg').addEventListener('input', e => { appData.header.spg = e.target.value; saveData(); });
+        document.getElementById('input-store').addEventListener('input', e => { appData.header.store = e.target.value; saveData(); });
+        document.getElementById('input-date').addEventListener('input', e => {
+            appData.header.date = e.target.value;
+            document.getElementById('display-date-indo').textContent = formatTanggalIndo(e.target.value);
+            saveData();
+        });
+        document.getElementById('note-kendala').addEventListener('input', e => { appData.notes.kendala = e.target.value; saveData(); });
+        document.getElementById('note-input').addEventListener('input', e => { appData.notes.input = e.target.value; saveData(); });
+        document.getElementById('note-promo').addEventListener('input', e => { appData.notes.promo = e.target.value; saveData(); });
+
+        function updateItem(catId, itemId, field, value) {
+            const cat = appData.categories.find(c => c.id === catId);
+            if (!cat) return;
+            const item = cat.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            item[field] = field === 'size' ? value : (Number(value) || 0);
+
+            // Update DOM cell langsung agar fokus input tidak hilang
+            const subtotal = (Number(item.sold) || 0) * (Number(item.price) || 0);
+            const stockEnd = (Number(item.stockStart) || 0) - (Number(item.sold) || 0);
+            const subEl = document.getElementById(`sub-${item.id}`);
+            const endEl = document.getElementById(`end-${item.id}`);
+            if (subEl) subEl.textContent = formatRupiah(subtotal);
+            if (endEl) {
+                endEl.textContent = stockEnd;
+                endEl.className = `py-2 px-3 text-right tabular-nums ${stockEnd < 0 ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold'}`;
+            }
+
+            updateTotals();
+            saveData();
+        }
+
+        function addItem(catId) {
+            const cat = appData.categories.find(c => c.id === catId);
+            if (!cat) return;
+            cat.items.push({
+                id: 'item-' + Date.now(),
+                size: 'Produk Baru',
+                stockStart: 0,
+                sold: 0,
+                price: 0
+            });
+            renderCategories();
+            updateTotals();
+            saveData();
+            lucide.createIcons();
+            showToast('Item baru ditambahkan');
+        }
+
+        function deleteItem(catId, itemId) {
+            const cat = appData.categories.find(c => c.id === catId);
+            if (!cat) return;
+            cat.items = cat.items.filter(i => i.id !== itemId);
+            renderCategories();
+            updateTotals();
+            saveData();
+            lucide.createIcons();
+            showToast('Item dihapus');
+        }
+
+        function updateSampling(id, val) {
+            const item = appData.sampling.find(s => s.id === id);
+            if (item) item.qty = Number(val) || 0;
+            updateTotals();
+            saveData();
+        }
+
+        function updateGimmick(id, val) {
+            const item = appData.gimmicks.find(g => g.id === id);
+            if (item) item.qty = Number(val) || 0;
+            updateTotals();
+            saveData();
+        }
+
+        function updateTotals() {
+            let grandTotalRp = 0;
+            let grandTotalSold = 0;
+            let grandTotalStockEnd = 0;
+
+            appData.categories.forEach(cat => {
+                let catSub = 0;
+                let catSold = 0;
+                cat.items.forEach(item => {
+                    const sold = Number(item.sold) || 0;
+                    const price = Number(item.price) || 0;
+                    const start = Number(item.stockStart) || 0;
+                    catSub += sold * price;
+                    catSold += sold;
+                    grandTotalStockEnd += (start - sold);
+                });
+                grandTotalRp += catSub;
+                grandTotalSold += catSold;
+
+                const catSoldEl = document.getElementById(`cat-sold-${cat.id}`);
+                const catSubEl = document.getElementById(`cat-sub-${cat.id}`);
+                if (catSoldEl) catSoldEl.textContent = catSold;
+                if (catSubEl) catSubEl.textContent = formatRupiah(catSub);
+            });
+
+            document.getElementById('dash-total-rp').textContent = formatRupiah(grandTotalRp);
+            document.getElementById('dash-total-sold').textContent = grandTotalSold.toLocaleString('id-ID');
+            document.getElementById('dash-total-stock').textContent = grandTotalStockEnd.toLocaleString('id-ID');
+
+            const totalSampling = appData.sampling.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+            const totalGimmick = appData.gimmicks.reduce((sum, g) => sum + (Number(g.qty) || 0), 0);
+            document.getElementById('total-sampling-badge').textContent = `Total: ${totalSampling}`;
+            document.getElementById('total-gimmick-badge').textContent = `Total: ${totalGimmick}`;
+        }
+
+        // Modal Reset
+        function openResetModal() {
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeResetModal() {
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function confirmResetData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            renderAll();
+            closeResetModal();
+            showToast('Data berhasil dikembalikan ke awal');
+        }
+
+        // ============================================================
+        // 5. EXPORT EXCEL (.XLSX) DENGAN RUMUS ASLI SHEETJS
+        // ============================================================
+        function exportToExcel() {
+            try {
+                const wb = XLSX.utils.book_new();
+                const aoa = [];
+
+                // Kop Laporan
+                aoa.push(['LAPORAN SELLING HARIAN SPG']);
+                aoa.push(['Nama SPG', appData.header.spg]);
+                aoa.push(['Store', appData.header.store]);
+                aoa.push(['Hari / Tanggal', formatTanggalIndo(appData.header.date)]);
+                aoa.push([]); // Baris kosong
+
+                // Header Tabel Selling (Baris 6 -> index 5)
+                const headerRowIdx = aoa.length + 1; // 1-based Excel row
+                aoa.push(['No', 'Kategori', 'Produk / Ukuran', 'Stok Awal', 'Terjual', 'Harga Satuan (Rp)', 'Total Penjualan (Rp)', 'Stok Akhir']);
+
+                const firstDataRow = aoa.length + 1;
+                let itemNo = 1;
+
+                appData.categories.forEach(cat => {
+                    cat.items.forEach(item => {
+                        const r = aoa.length + 1; // Excel row number (1-based)
+                        aoa.push([
+                            itemNo++,
+                            cat.name,
+                            item.size,
+                            Number(item.stockStart) || 0,
+                            Number(item.sold) || 0,
+                            Number(item.price) || 0,
+                            { f: `E${r}*F${r}` },   // Rumus Total Penjualan = Terjual * Harga
+                            { f: `D${r}-E${r}` }    // Rumus Stok Akhir = Stok Awal - Terjual
+                        ]);
+                    });
+                });
+
+                const lastDataRow = aoa.length;
+                if (lastDataRow >= firstDataRow) {
+                    aoa.push([
+                        '',
+                        'TOTAL KESELURUHAN',
+                        '',
+                        { f: `SUM(D${firstDataRow}:D${lastDataRow})` },
+                        { f: `SUM(E${firstDataRow}:E${lastDataRow})` },
+                        '',
+                        { f: `SUM(G${firstDataRow}:G${lastDataRow})` },
+                        { f: `SUM(H${firstDataRow}:H${lastDataRow})` }
+                    ]);
+                }
+
+                aoa.push([]);
+                aoa.push(['SAMPLING YANG KELUAR', 'Jumlah (pcs)']);
+                appData.sampling.forEach(s => aoa.push([s.label, Number(s.qty) || 0]));
+
+                aoa.push([]);
+                aoa.push(['GIMMICK YANG KELUAR', 'Jumlah (pcs)']);
+                appData.gimmicks.forEach(g => aoa.push([g.name, Number(g.qty) || 0]));
+
+                aoa.push([]);
+                aoa.push(['CATATAN STORE']);
+                aoa.push(['Kendala di Store', appData.notes.kendala || '-']);
+                aoa.push(['Input / Masukan', appData.notes.input || '-']);
+                aoa.push(['Promo Kompetitif', appData.notes.promo || '-']);
+
+                const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+                // Atur lebar kolom agar rapi saat dibuka di Excel
+                ws['!cols'] = [
+                    { wch: 6 },  // No
+                    { wch: 22 }, // Kategori
+                    { wch: 20 }, // Produk
+                    { wch: 12 }, // Stok Awal
+                    { wch: 12 }, // Terjual
+                    { wch: 18 }, // Harga
+                    { wch: 20 }, // Total
+                    { wch: 12 }  // Stok Akhir
+                ];
+
+                XLSX.utils.book_append_sheet(wb, ws, 'Laporan Selling');
+                const safeStore = (appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_');
+                const fileName = `Laporan_Selling_${safeStore}_${appData.header.date || 'Export'}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                showToast('File Excel (.xlsx) dengan rumus berhasil diunduh!');
+            } catch (e) {
+                console.error(e);
+                showToast('Gagal mengekspor Excel', 'error');
+            }
+        }
+
+        // ============================================================
+        // 6. EXPORT CSV (.CSV) UTF-8 BOM
+        // ============================================================
+        function exportToCSV() {
+            try {
+                const rows = [
+                    ['LAPORAN SELLING HARIAN SPG'],
+                    ['Nama SPG', appData.header.spg],
+                    ['Store', appData.header.store],
+                    ['Tanggal', formatTanggalIndo(appData.header.date)],
+                    [],
+                    ['No', 'Kategori', 'Produk/Ukuran', 'Stok Awal', 'Terjual', 'Harga Satuan', 'Total Penjualan', 'Stok Akhir']
+                ];
+
+                let no = 1;
+                appData.categories.forEach(cat => {
+                    cat.items.forEach(item => {
+                        const start = Number(item.stockStart) || 0;
+                        const sold = Number(item.sold) || 0;
+                        const price = Number(item.price) || 0;
+                        rows.push([no++, cat.name, item.size, start, sold, price, sold * price, start - sold]);
+                    });
+                });
+
+                rows.push([]);
+                rows.push(['SAMPLING KELUAR', 'Qty']);
+                appData.sampling.forEach(s => rows.push([s.label, s.qty]));
+
+                rows.push([]);
+                rows.push(['GIMMICK KELUAR', 'Qty']);
+                appData.gimmicks.forEach(g => rows.push([g.name, g.qty]));
+
+                rows.push([]);
+                rows.push(['CATATAN STORE', 'Isi']);
+                rows.push(['Kendala di Store', appData.notes.kendala]);
+                rows.push(['Input', appData.notes.input]);
+                rows.push(['Promo Kompetitif', appData.notes.promo]);
+
+                const csvContent = '\uFEFF' + rows.map(r =>
+                    r.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',')
+                ).join('\r\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Laporan_Selling_${(appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_')}_${appData.header.date}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('File CSV berhasil diunduh!');
+            } catch (e) {
+                console.error(e);
+                showToast('Gagal mengekspor CSV', 'error');
+            }
+        }
+
+        // ============================================================
+        // 7. BUILD TEMPLATE PDF & PRINT A4 PROFESIONAL
+        // ============================================================
+        function buildPDFTemplate() {
+            let totalRp = 0;
+            let totalSold = 0;
+            let totalStockStart = 0;
+            let totalStockEnd = 0;
+
+            let tableRowsHTML = '';
+            let no = 1;
+
+            appData.categories.forEach(cat => {
+                if (cat.items.length === 0) return;
+                tableRowsHTML += `
+                    <tr style="background-color:#f1f5f9;">
+                        <td colspan="8" style="padding:5px 8px; font-weight:700; font-size:10px; color:#0f172a; border:1px solid #cbd5e1;">
+                            ${cat.name.toUpperCase()}
+                        </td>
+                    </tr>
+                `;
+                cat.items.forEach(item => {
+                    const start = Number(item.stockStart) || 0;
+                    const sold = Number(item.sold) || 0;
+                    const price = Number(item.price) || 0;
+                    const sub = sold * price;
+                    const end = start - sold;
+
+                    totalRp += sub;
+                    totalSold += sold;
+                    totalStockStart += start;
+                    totalStockEnd += end;
+
+                    tableRowsHTML += `
+                        <tr>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; text-align:center; font-size:10px;">${no++}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; font-size:10px;">${cat.name}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; font-size:10px; font-weight:600;">${item.size}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; text-align:right; font-size:10px;">${start}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; text-align:right; font-size:10px; font-weight:700; color:#0369a1;">${sold}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; text-align:right; font-size:10px;">${price.toLocaleString('id-ID')}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; text-align:right; font-size:10px; font-weight:600;">${sub.toLocaleString('id-ID')}</td>
+                            <td style="padding:4px 6px; border:1px solid #cbd5e1; text-align:right; font-size:10px;">${end}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            const gimmickHTML = appData.gimmicks.map(g => `
+                <div style="border:1px solid #e2e8f0; border-radius:4px; padding:3px 6px; display:flex; justify-content:space-between; font-size:9px;">
+                    <span style="color:#475569;">${g.name}</span>
+                    <strong style="color:#0f172a;">${Number(g.qty) > 0 ? g.qty : '-'}</strong>
+                </div>
+            `).join('');
+
+            const samplingHTML = appData.sampling.map(s => `
+                <div style="border:1px solid #e2e8f0; border-radius:4px; padding:4px 8px; display:flex; justify-content:space-between; font-size:10px;">
+                    <span>${s.label}</span>
+                    <strong>${Number(s.qty) || 0} pcs</strong>
+                </div>
+            `).join('');
+
+            document.getElementById('print-area').innerHTML = `
+                <!-- Kop Laporan -->
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+                    <div>
+                        <h1 style="margin:0; font-size:20px; font-weight:800; color:#0f172a; letter-spacing:-0.5px;">LAPORAN SELLING HARIAN SPG</h1>
+                        <p style="margin:2px 0 0; font-size:10px; color:#64748b;">Dokumen Resmi Rekap Penjualan, Stok, Sampling & Gimmick</p>
+                    </div>
+                    <div style="text-align:right; font-size:10px; color:#334155;">
+                        <div><strong>Nama SPG:</strong> ${appData.header.spg || '-'}</div>
+                        <div><strong>Store:</strong> ${appData.header.store || '-'}</div>
+                        <div><strong>Tanggal:</strong> ${formatTanggalIndo(appData.header.date)}</div>
+                    </div>
+                </div>
+
+                <!-- Tabel Utama -->
+                <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+                    <thead>
+                        <tr style="background-color:#0f172a; color:#ffffff;">
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; width:28px;">No</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:left;">Kategori</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:left;">Produk / Ukuran</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Stok Awal</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Terjual</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Harga (Rp)</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Total (Rp)</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Stok Akhir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHTML}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color:#ecfdf5; font-weight:800;">
+                            <td colspan="3" style="padding:6px 8px; border:1px solid #0f172a; font-size:10px; text-align:right; color:#0f172a;">TOTAL KESELURUHAN</td>
+                            <td style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">${totalStockStart}</td>
+                            <td style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right; color:#0369a1;">${totalSold}</td>
+                            <td style="padding:6px; border:1px solid #0f172a; font-size:10px;"></td>
+                            <td style="padding:6px; border:1px solid #0f172a; font-size:11px; text-align:right; color:#047857;">Rp ${totalRp.toLocaleString('id-ID')}</td>
+                            <td style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">${totalStockEnd}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <!-- Sampling & Gimmick -->
+                <div style="display:flex; gap:12px; margin-bottom:12px;">
+                    <div style="width:28%;">
+                        <div style="font-size:10px; font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">Sampling Keluar</div>
+                        <div style="display:flex; flex-direction:column; gap:4px;">${samplingHTML}</div>
+                    </div>
+                    <div style="width:72%;">
+                        <div style="font-size:10px; font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">Gimmick Keluar</div>
+                        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">${gimmickHTML}</div>
+                    </div>
+                </div>
+
+                <!-- Catatan Store -->
+                <div style="border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; margin-bottom:24px; background-color:#f8fafc;">
+                    <div style="font-size:10px; font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">Catatan Store</div>
+                    <div style="font-size:9.5px; color:#334155; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+                        <div><strong>Kendala di Store:</strong><br>${appData.notes.kendala || '-'}</div>
+                        <div><strong>Input / Masukan:</strong><br>${appData.notes.input || '-'}</div>
+                        <div><strong>Promo Kompetitif:</strong><br>${appData.notes.promo || '-'}</div>
+                    </div>
+                </div>
+
+                <!-- Tanda Tangan -->
+                <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:10px; text-align:center;">
+                    <div style="width:180px;">
+                        <div>Dilaporkan oleh,</div>
+                        <div style="height:50px;"></div>
+                        <div style="border-top:1px solid #0f172a; padding-top:4px; font-weight:700;">${appData.header.spg || 'SPG'}</div>
+                        <div style="font-size:9px; color:#64748b;">SPG</div>
+                    </div>
+                    <div style="width:180px;">
+                        <div>Mengetahui,</div>
+                        <div style="height:50px;"></div>
+                        <div style="border-top:1px solid #0f172a; padding-top:4px; font-weight:700;">( ............................ )</div>
+                        <div style="font-size:9px; color:#64748b;">Supervisor / Store Manager</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportToPDF() {
+            buildPDFTemplate();
+            const element = document.getElementById('print-area');
+            const safeStore = (appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_');
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename: `Laporan_Selling_${safeStore}_${appData.header.date}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            showToast('Menyiapkan file PDF...');
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('File PDF berhasil diunduh!');
+            });
+        }
+
+        function printBrowser() {
+            buildPDFTemplate();
+            window.print();
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', renderAll);
+    </script>
+</body>
+</html>
