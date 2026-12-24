@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -21,19 +22,17 @@
             background-color: #f1f5f9;
             color: #0f172a;
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Styling khusus input tabel agar menyatu dan rapi */
         .table-input {
             width: 100%;
             background: transparent;
             border: 1px solid transparent;
             border-radius: 0.375rem;
-            padding: 0.375rem 0.5rem;
+            padding: 0.35rem 0.45rem;
             transition: all 0.15s ease;
         }
         .table-input:hover {
@@ -47,16 +46,13 @@
             box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
         }
 
-        /* Styling untuk Print / PDF */
         @media print {
             body {
                 background: #ffffff !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
             #print-area {
                 display: block !important;
                 box-shadow: none !important;
@@ -64,12 +60,8 @@
                 padding: 0 !important;
                 width: 100% !important;
             }
-            @page {
-                size: A4 portrait;
-                margin: 12mm;
-            }
+            @page { size: A4 portrait; margin: 12mm; }
         }
-        /* Area PDF disembunyikan di layar utama, ditampilkan saat cetak/ekspor */
         #pdf-template-wrapper {
             position: fixed;
             left: -9999px;
@@ -100,7 +92,7 @@
                 <div class="p-2 bg-amber-50 rounded-xl"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
                 <h3 class="font-bold text-lg text-slate-900">Reset Data Awal?</h3>
             </div>
-            <p class="text-sm text-slate-600 mb-6">Semua perubahan yang belum diekspor akan dikembalikan ke data bawaan (Wahyuni Ulfah - Almon). Tindakan ini tidak dapat dibatalkan.</p>
+            <p class="text-sm text-slate-600 mb-6">Semua perubahan akan dikembalikan ke data bawaan (Wahyuni Ulfah - Almon). Tindakan ini tidak dapat dibatalkan.</p>
             <div class="flex justify-end gap-2">
                 <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
                 <button onclick="confirmResetData()" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Ya, Reset</button>
@@ -112,18 +104,17 @@
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                <!-- Brand Title -->
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
                         <i data-lucide="clipboard-list" class="w-6 h-6"></i>
                     </div>
                     <div>
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Laporan Selling SPG</h1>
-                        <p class="text-xs text-slate-400">Sistem Rekap Penjualan, Stok, Sampling & Gimmick</p>
+                        <p class="text-xs text-slate-400">Aplikasi Pelaporan Harian &bull; Export Excel, CSV & PDF</p>
                     </div>
                 </div>
 
-                <!-- Action Buttons (Export Excel, CSV, PDF, Print) -->
+                <!-- Action Buttons -->
                 <div class="flex flex-wrap items-center gap-2">
                     <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -148,10 +139,10 @@
         </div>
     </header>
 
-    <!-- Konten Utama (UI Interaktif) -->
+    <!-- Konten Utama -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
 
-        <!-- 1. Informasi Laporan (Header Editable) -->
+        <!-- 1. Informasi Laporan -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -164,19 +155,17 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama SPG</label>
-                    <input type="text" id="input-spg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Masukkan nama SPG">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Spg</label>
+                    <input type="text" id="input-spg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Store / Toko</label>
-                    <input type="text" id="input-store" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Masukkan nama store">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Store</label>
+                    <input type="text" id="input-store" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Hari / Tanggal</label>
-                    <div class="flex flex-col gap-1">
-                        <input type="date" id="input-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
-                        <span id="display-date-indo" class="text-xs text-slate-500 font-medium pl-1"></span>
-                    </div>
+                    <input type="date" id="input-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                    <p id="formatted-date-preview" class="text-[11px] text-slate-500 mt-1 font-medium"></p>
                 </div>
             </div>
         </section>
@@ -189,56 +178,50 @@
                     <div class="p-2 bg-emerald-500/20 rounded-xl text-emerald-400"><i data-lucide="banknote" class="w-5 h-5"></i></div>
                 </div>
                 <div id="dash-total-rp" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-400">Rp 0</div>
-                <p class="text-xs text-slate-400 mt-1">Akumulasi seluruh kategori produk</p>
+                <p class="text-xs text-slate-400 mt-1">Akumulasi seluruh kategori</p>
             </div>
 
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Qty Terjual</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pcs Terjual</span>
                     <div class="p-2 bg-sky-50 rounded-xl text-sky-600"><i data-lucide="shopping-bag" class="w-5 h-5"></i></div>
                 </div>
                 <div class="flex items-baseline gap-2">
                     <span id="dash-total-sold" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                    <span class="text-xs font-medium text-slate-500">pcs / pack</span>
+                    <span class="text-xs font-medium text-slate-500">pcs</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-1">Total unit keluar hari ini</p>
             </div>
 
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Sisa Stok Akhir</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Sisa Stok</span>
                     <div class="p-2 bg-indigo-50 rounded-xl text-indigo-600"><i data-lucide="package-check" class="w-5 h-5"></i></div>
                 </div>
                 <div class="flex items-baseline gap-2">
                     <span id="dash-total-stock" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                    <span class="text-xs font-medium text-slate-500">pcs / pack</span>
+                    <span class="text-xs font-medium text-slate-500">pcs</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">Sisa stok siap jual di store</p>
+                <p class="text-xs text-slate-400 mt-1">Sisa stok akhir di store</p>
             </div>
         </section>
 
         <!-- 3. Tabel Stok & Penjualan per Kategori -->
-        <div id="categories-container" class="space-y-5">
-            <!-- Kategori di-render secara dinamis oleh JavaScript -->
-        </div>
+        <div id="categories-container" class="space-y-5"></div>
 
         <!-- 4 & 5. Sampling & Gimmick Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Sampling yang Keluar -->
             <section class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                         <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-                        Sampling Keluar
+                        Sampling yang Keluar
                     </h2>
                     <span id="total-sampling-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Total: 0</span>
                 </div>
-                <div id="sampling-container" class="space-y-3 flex-1">
-                    <!-- Di-render dinamis -->
-                </div>
+                <div id="sampling-container" class="space-y-3 flex-1"></div>
             </section>
 
-            <!-- Gimmick yang Keluar -->
             <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
@@ -247,9 +230,7 @@
                     </h2>
                     <span id="total-gimmick-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200">Total: 0</span>
                 </div>
-                <div id="gimmick-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                    <!-- Di-render dinamis -->
-                </div>
+                <div id="gimmick-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
             </section>
         </div>
 
@@ -257,41 +238,37 @@
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2 mb-4">
                 <i data-lucide="message-square-text" class="w-4 h-4 text-sky-600"></i>
-                Catatan Store
+                Catatan Tambahan
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kendala di Store</label>
-                    <textarea id="note-kendala" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Catat kendala stok, display, atau lainnya..."></textarea>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kenda Di store</label>
+                    <textarea id="note-kendala" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Catat kendala di store..."></textarea>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Input / Masukan</label>
-                    <textarea id="note-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Catat masukan atau kebutuhan toko..."></textarea>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Input :</label>
+                    <textarea id="note-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Catat masukan / input..."></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Promo Kompetitif</label>
-                    <textarea id="note-promo" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Catat promo kompetitor di sekitar store..."></textarea>
+                    <textarea id="note-promo" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Catat promo kompetitor..."></textarea>
                 </div>
             </div>
         </section>
-
     </main>
 
-    <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print mt-8">
         Laporan Selling SPG &copy; 2026 &bull; Data tersimpan aman secara lokal di perangkat Anda.
     </footer>
 
-    <!-- TEMPLATE KHUSUS PDF / PRINT A4 (Tersembunyi di layar, muncul saat cetak/download PDF) -->
+    <!-- TEMPLATE KHUSUS PDF / PRINT A4 -->
     <div id="pdf-template-wrapper">
-        <div id="print-area" class="p-6 bg-white text-slate-900" style="font-family: 'Inter', Arial, sans-serif;">
-            <!-- Konten PDF di-render otomatis sebelum proses print/download -->
-        </div>
+        <div id="print-area" class="p-6 bg-white text-slate-900" style="font-family: 'Inter', Arial, sans-serif;"></div>
     </div>
 
     <script>
         // ============================================================
-        // 1. DATA AWAL (DEFAULT DATA)
+        // 1. DATA AWAL (PERSIS SESUAI FORMAT FILE ASLI)
         // ============================================================
         const STORAGE_KEY = 'laporan_selling_spg_v1';
 
@@ -304,7 +281,7 @@
             categories: [
                 {
                     id: 'cat-1',
-                    name: 'Baby Happy Regular',
+                    name: 'Reguler',
                     items: [
                         { id: 'r1', size: 'S isi 40', stockStart: 52, sold: 25, price: 40500 },
                         { id: 'r2', size: 'M isi 32', stockStart: 269, sold: 40, price: 42000 },
@@ -318,7 +295,7 @@
                 },
                 {
                     id: 'cat-2',
-                    name: 'Baby Happy Jumbo',
+                    name: 'Baby happy Jumbo',
                     items: [
                         { id: 'j1', size: 'S isi 56', stockStart: 30, sold: 10, price: 59500 },
                         { id: 'j2', size: 'M isi 48', stockStart: 25, sold: 10, price: 59500 },
@@ -329,7 +306,7 @@
                 },
                 {
                     id: 'cat-3',
-                    name: 'Pinkfong',
+                    name: 'Pingfong',
                     items: [
                         { id: 'p1', size: 'M isi 32', stockStart: 0, sold: 0, price: 0 },
                         { id: 'p2', size: 'L isi 28', stockStart: 0, sold: 0, price: 0 }
@@ -338,20 +315,23 @@
                 {
                     id: 'cat-4',
                     name: 'Soft and Comfort',
-                    items: []
+                    items: [
+                        { id: 'sc1', size: 'Item 1', stockStart: 0, sold: 0, price: 0 },
+                        { id: 'sc2', size: 'Item 2', stockStart: 0, sold: 0, price: 0 }
+                    ]
                 }
             ],
             sampling: [
-                { id: 's-m', label: 'Size M', qty: 0 },
-                { id: 's-l', label: 'Size L', qty: 0 },
-                { id: 's-xl', label: 'Size XL', qty: 0 }
+                { id: 's-m', label: 'SIZE M', qty: 0 },
+                { id: 's-l', label: 'SIZE L', qty: 0 },
+                { id: 's-xl', label: 'SIZE XL', qty: 0 }
             ],
             gimmicks: [
-                'Puzzle', 'Payung Lipat', 'Botol Susu', 'Handuk Kecil',
-                'Handuk Besar', 'Tempat Makan', 'Kaos', 'Tote Bag',
-                'Termos', 'Dompet Dpt', 'Tas', 'Pouch Bening',
-                'Perlac', 'Mangkok Kecil', 'Lunch Box', 'Gelas Kaca',
-                'Dompet Diapers', 'Tas Travel'
+                'puzzle', 'payung Lipat', 'botol susu', 'handuk kecil',
+                'handuk besar', 'tempat makan', 'kaos', 'Tote bag',
+                'Termos', 'Dompet Dpt', 'Tas', 'Poch Bening',
+                'Perlac', 'Mangkok kecil', 'lunch box', 'Gelas Kaca',
+                'Dompet diapers', 'Tas travel'
             ].map((name, idx) => ({ id: `g-${idx}`, name, qty: 0 })),
             notes: {
                 kendala: '',
@@ -363,7 +343,7 @@
         let appData = loadData();
 
         // ============================================================
-        // 2. FUNGSI HELPER & STORAGE
+        // 2. HELPER & STORAGE
         // ============================================================
         function loadData() {
             try {
@@ -386,17 +366,22 @@
             }
         }
 
+        function getItemSubtotal(item) {
+            return (Number(item.sold) || 0) * (Number(item.price) || 0);
+        }
+
         function formatRupiah(num) {
             return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
         }
 
-        function formatTanggalIndo(dateStr) {
-            if (!dateStr) return '-';
-            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            const d = new Date(dateStr + 'T00:00:00');
-            if (isNaN(d.getTime())) return dateStr;
-            return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        function formatIndonesianDate(isoDate) {
+            if (!isoDate) return '-';
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+            const days = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+            const months = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return `Hari ${days[dt.getDay()]}/${d} ${months[m - 1]} ${y}`;
         }
 
         function showToast(message, type = 'success') {
@@ -418,13 +403,12 @@
         // 3. RENDER UI INTERAKTIF
         // ============================================================
         function renderAll() {
-            // Header
             document.getElementById('input-spg').value = appData.header.spg;
             document.getElementById('input-store').value = appData.header.store;
-            document.getElementById('input-date').value = appData.header.date;
-            document.getElementById('display-date-indo').textContent = formatTanggalIndo(appData.header.date);
-
-            // Notes
+            const dateVal = /^\d{4}-\d{2}-\d{2}$/.test(appData.header.date) ? appData.header.date : '2026-11-29';
+            document.getElementById('input-date').value = dateVal;
+            appData.header.date = dateVal;
+            document.getElementById('formatted-date-preview').textContent = formatIndonesianDate(dateVal);
             document.getElementById('note-kendala').value = appData.notes.kendala;
             document.getElementById('note-input').value = appData.notes.input;
             document.getElementById('note-promo').value = appData.notes.promo;
@@ -444,7 +428,7 @@
                 let catSubtotal = 0;
                 let catSold = 0;
                 cat.items.forEach(item => {
-                    catSubtotal += (Number(item.sold) || 0) * (Number(item.price) || 0);
+                    catSubtotal += getItemSubtotal(item);
                     catSold += Number(item.sold) || 0;
                 });
 
@@ -466,48 +450,44 @@
                         </div>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[680px]">
+                        <table class="w-full text-left border-collapse min-w-[700px]">
                             <thead>
                                 <tr class="bg-slate-100/70 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
-                                    <th class="py-2.5 px-4 w-10 text-center">No</th>
+                                    <th class="py-2.5 px-3 w-10 text-center">No</th>
                                     <th class="py-2.5 px-3">Produk / Ukuran</th>
-                                    <th class="py-2.5 px-3 w-28 text-right">Stok Awal</th>
-                                    <th class="py-2.5 px-3 w-28 text-right">Terjual</th>
-                                    <th class="py-2.5 px-3 w-36 text-right">Harga Satuan (Rp)</th>
-                                    <th class="py-2.5 px-3 w-40 text-right">Subtotal (Rp)</th>
-                                    <th class="py-2.5 px-3 w-28 text-right">Stok Akhir</th>
-                                    <th class="py-2.5 px-3 w-12 text-center">Aksi</th>
+                                    <th class="py-2.5 px-2 w-24 text-right">Stok Awal</th>
+                                    <th class="py-2.5 px-2 w-24 text-right">Terjual</th>
+                                    <th class="py-2.5 px-2 w-32 text-right">Harga Satuan</th>
+                                    <th class="py-2.5 px-3 w-36 text-right">Subtotal (Rp)</th>
+                                    <th class="py-2.5 px-2 w-24 text-right">Stok Akhir</th>
+                                    <th class="py-2.5 px-2 w-10 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-sm">
-                                ${cat.items.length === 0 ? `
-                                    <tr>
-                                        <td colspan="8" class="py-6 text-center text-slate-400 text-xs">
-                                            Belum ada item di kategori ini. Klik tombol <strong>"+ Tambah Item"</strong> untuk menambahkan produk.
-                                        </td>
-                                    </tr>
-                                ` : cat.items.map((item, idx) => {
-                                    const subtotal = (Number(item.sold) || 0) * (Number(item.price) || 0);
+                                ${cat.items.map((item, idx) => {
+                                    const subtotal = getItemSubtotal(item);
                                     const stockEnd = (Number(item.stockStart) || 0) - (Number(item.sold) || 0);
                                     const endClass = stockEnd < 0 ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold';
                                     return `
                                         <tr class="hover:bg-slate-50/80 transition">
-                                            <td class="py-2 px-4 text-center text-xs text-slate-400 font-medium">${idx + 1}</td>
+                                            <td class="py-2 px-3 text-center text-xs text-slate-400 font-medium">${idx + 1}</td>
                                             <td class="py-2 px-3">
-                                                <input type="text" value="${item.size}" onchange="updateItem('${cat.id}', '${item.id}', 'size', this.value)" class="table-input font-medium text-slate-800" placeholder="Nama / Ukuran">
+                                                <input type="text" value="${item.size}" onchange="updateItem('${cat.id}', '${item.id}', 'size', this.value)" class="table-input font-medium text-slate-800">
                                             </td>
-                                            <td class="py-2 px-3">
+                                            <td class="py-2 px-2">
                                                 <input type="number" min="0" value="${item.stockStart}" oninput="updateItem('${cat.id}', '${item.id}', 'stockStart', this.value)" class="table-input text-right tabular-nums">
                                             </td>
-                                            <td class="py-2 px-3">
+                                            <td class="py-2 px-2">
                                                 <input type="number" min="0" value="${item.sold}" oninput="updateItem('${cat.id}', '${item.id}', 'sold', this.value)" class="table-input text-right font-semibold text-sky-700 tabular-nums">
                                             </td>
-                                            <td class="py-2 px-3">
+                                            <td class="py-2 px-2">
                                                 <input type="number" min="0" value="${item.price}" oninput="updateItem('${cat.id}', '${item.id}', 'price', this.value)" class="table-input text-right tabular-nums">
                                             </td>
-                                            <td class="py-2 px-3 text-right font-semibold text-emerald-700 tabular-nums" id="sub-${item.id}">${formatRupiah(subtotal)}</td>
-                                            <td class="py-2 px-3 text-right tabular-nums ${endClass}" id="end-${item.id}">${stockEnd}</td>
-                                            <td class="py-2 px-3 text-center">
+                                            <td class="py-2 px-3 text-right tabular-nums font-semibold text-emerald-700" id="sub-${item.id}">
+                                                ${formatRupiah(subtotal)}
+                                            </td>
+                                            <td class="py-2 px-2 text-right tabular-nums ${endClass}" id="end-${item.id}">${stockEnd}</td>
+                                            <td class="py-2 px-2 text-center">
                                                 <button onclick="deleteItem('${cat.id}', '${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus item">
                                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                                 </button>
@@ -524,8 +504,7 @@
         }
 
         function renderSampling() {
-            const container = document.getElementById('sampling-container');
-            container.innerHTML = appData.sampling.map(s => `
+            document.getElementById('sampling-container').innerHTML = appData.sampling.map(s => `
                 <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <span class="text-sm font-semibold text-slate-700">${s.label}</span>
                     <div class="flex items-center gap-2">
@@ -537,8 +516,7 @@
         }
 
         function renderGimmicks() {
-            const container = document.getElementById('gimmick-container');
-            container.innerHTML = appData.gimmicks.map(g => `
+            document.getElementById('gimmick-container').innerHTML = appData.gimmicks.map(g => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-1">
                     <label class="text-xs font-semibold text-slate-600 truncate" title="${g.name}">${g.name}</label>
                     <input type="number" min="0" value="${g.qty}" oninput="updateGimmick('${g.id}', this.value)" class="w-full px-2.5 py-1.5 text-right text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-pink-500">
@@ -553,7 +531,7 @@
         document.getElementById('input-store').addEventListener('input', e => { appData.header.store = e.target.value; saveData(); });
         document.getElementById('input-date').addEventListener('input', e => {
             appData.header.date = e.target.value;
-            document.getElementById('display-date-indo').textContent = formatTanggalIndo(e.target.value);
+            document.getElementById('formatted-date-preview').textContent = formatIndonesianDate(e.target.value);
             saveData();
         });
         document.getElementById('note-kendala').addEventListener('input', e => { appData.notes.kendala = e.target.value; saveData(); });
@@ -568,15 +546,14 @@
 
             item[field] = field === 'size' ? value : (Number(value) || 0);
 
-            // Update DOM cell langsung agar fokus input tidak hilang
-            const subtotal = (Number(item.sold) || 0) * (Number(item.price) || 0);
-            const stockEnd = (Number(item.stockStart) || 0) - (Number(item.sold) || 0);
             const subEl = document.getElementById(`sub-${item.id}`);
+            if (subEl) subEl.textContent = formatRupiah(getItemSubtotal(item));
+
+            const stockEnd = (Number(item.stockStart) || 0) - (Number(item.sold) || 0);
             const endEl = document.getElementById(`end-${item.id}`);
-            if (subEl) subEl.textContent = formatRupiah(subtotal);
             if (endEl) {
                 endEl.textContent = stockEnd;
-                endEl.className = `py-2 px-3 text-right tabular-nums ${stockEnd < 0 ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold'}`;
+                endEl.className = `py-2 px-2 text-right tabular-nums ${stockEnd < 0 ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold'}`;
             }
 
             updateTotals();
@@ -635,9 +612,8 @@
                 let catSold = 0;
                 cat.items.forEach(item => {
                     const sold = Number(item.sold) || 0;
-                    const price = Number(item.price) || 0;
                     const start = Number(item.stockStart) || 0;
-                    catSub += sold * price;
+                    catSub += getItemSubtotal(item);
                     catSold += sold;
                     grandTotalStockEnd += (start - sold);
                 });
@@ -660,7 +636,6 @@
             document.getElementById('total-gimmick-badge').textContent = `Total: ${totalGimmick}`;
         }
 
-        // Modal Reset
         function openResetModal() {
             const m = document.getElementById('reset-modal');
             m.classList.remove('hidden');
@@ -680,90 +655,130 @@
         }
 
         // ============================================================
-        // 5. EXPORT EXCEL (.XLSX) DENGAN RUMUS ASLI SHEETJS
+        // 5. EXPORT EXCEL (.XLSX) — 1 SHEET FORMAT VERTIKAL PERSIS ASLI
         // ============================================================
         function exportToExcel() {
             try {
                 const wb = XLSX.utils.book_new();
                 const aoa = [];
+                const numFmtCells = [];
 
-                // Kop Laporan
-                aoa.push(['LAPORAN SELLING HARIAN SPG']);
-                aoa.push(['Nama SPG', appData.header.spg]);
-                aoa.push(['Store', appData.header.store]);
-                aoa.push(['Hari / Tanggal', formatTanggalIndo(appData.header.date)]);
-                aoa.push([]); // Baris kosong
+                const stockStartRowMap = {};
+                const sellingRowMap = {};
+                const subtotalRows = [];
 
-                // Header Tabel Selling (Baris 6 -> index 5)
-                const headerRowIdx = aoa.length + 1; // 1-based Excel row
-                aoa.push(['No', 'Kategori', 'Produk / Ukuran', 'Stok Awal', 'Terjual', 'Harga Satuan (Rp)', 'Total Penjualan (Rp)', 'Stok Akhir']);
+                // 1. Baris 1-3: Header
+                aoa.push(['Nama Spg :', appData.header.spg]);
+                aoa.push(['Store :', appData.header.store]);
+                aoa.push(['Hari / Tanggal :', formatIndonesianDate(appData.header.date)]);
+                aoa.push([]);
 
-                const firstDataRow = aoa.length + 1;
-                let itemNo = 1;
-
+                // 2. Bagian STOCK AWAL
+                aoa.push(['STOCK AWAL']);
+                aoa.push(['Produk / Ukuran', 'Jumlah']);
                 appData.categories.forEach(cat => {
+                    aoa.push([cat.name]);
                     cat.items.forEach(item => {
-                        const r = aoa.length + 1; // Excel row number (1-based)
+                        const r = aoa.length + 1;
+                        stockStartRowMap[item.id] = r;
+                        aoa.push([item.size, Number(item.stockStart) || 0]);
+                    });
+                });
+
+                aoa.push([]);
+
+                // 3. Bagian SELLING (item, qty x harga, dan kolom nilai subtotal)
+                aoa.push(['SELLING']);
+                aoa.push(['Produk / Ukuran', 'Qty', 'Harga Satuan', 'Subtotal (Rp)']);
+                appData.categories.forEach(cat => {
+                    aoa.push([cat.name]);
+                    cat.items.forEach(item => {
+                        const r = aoa.length + 1;
+                        sellingRowMap[item.id] = r;
+                        subtotalRows.push(r);
+
+                        const qtyVal = Number(item.sold) || 0;
+                        const priceVal = Number(item.price) || 0;
                         aoa.push([
-                            itemNo++,
-                            cat.name,
+                            `${item.size} (${qtyVal} x ${priceVal.toLocaleString('id-ID')})`,
+                            qtyVal,
+                            priceVal,
+                            { f: `B${r}*C${r}` }
+                        ]);
+                        numFmtCells.push({ r: r - 1, c: 2 });
+                        numFmtCells.push({ r: r - 1, c: 3 });
+                    });
+                });
+
+                aoa.push([]);
+
+                // 4. Bagian STOCK AKHIR (rumus Excel =B_awal-B_selling)
+                aoa.push(['STOCK AKHIR']);
+                aoa.push(['Produk / Ukuran', 'Sisa Stock']);
+                appData.categories.forEach(cat => {
+                    aoa.push([cat.name]);
+                    cat.items.forEach(item => {
+                        const rStart = stockStartRowMap[item.id];
+                        const rSell = sellingRowMap[item.id];
+                        aoa.push([
                             item.size,
-                            Number(item.stockStart) || 0,
-                            Number(item.sold) || 0,
-                            Number(item.price) || 0,
-                            { f: `E${r}*F${r}` },   // Rumus Total Penjualan = Terjual * Harga
-                            { f: `D${r}-E${r}` }    // Rumus Stok Akhir = Stok Awal - Terjual
+                            { f: `B${rStart}-B${rSell}` }
                         ]);
                     });
                 });
 
-                const lastDataRow = aoa.length;
-                if (lastDataRow >= firstDataRow) {
-                    aoa.push([
-                        '',
-                        'TOTAL KESELURUHAN',
-                        '',
-                        { f: `SUM(D${firstDataRow}:D${lastDataRow})` },
-                        { f: `SUM(E${firstDataRow}:E${lastDataRow})` },
-                        '',
-                        { f: `SUM(G${firstDataRow}:G${lastDataRow})` },
-                        { f: `SUM(H${firstDataRow}:H${lastDataRow})` }
-                    ]);
-                }
+                aoa.push([]);
+
+                // 5. Baris TOTAL TRANSAKSI (rumus Excel =SUM(...))
+                const totalRowIdx = aoa.length;
+                const firstSellingRow = subtotalRows.length ? subtotalRows[0] : 0;
+                const lastSellingRow = subtotalRows.length ? subtotalRows[subtotalRows.length - 1] : 0;
+                aoa.push(['TOTAL TRANSAKSI :', '', '', { f: firstSellingRow ? `SUM(D${firstSellingRow}:D${lastSellingRow})` : '0' }]);
+                numFmtCells.push({ r: totalRowIdx, c: 3 });
 
                 aoa.push([]);
-                aoa.push(['SAMPLING YANG KELUAR', 'Jumlah (pcs)']);
-                appData.sampling.forEach(s => aoa.push([s.label, Number(s.qty) || 0]));
+
+                // 6. Bagian SAMPLING yang KELUAR
+                aoa.push(['SAMPLING yang KELUAR', 'Jumlah']);
+                appData.sampling.forEach(s => {
+                    aoa.push([s.label, Number(s.qty) || 0]);
+                });
 
                 aoa.push([]);
-                aoa.push(['GIMMICK YANG KELUAR', 'Jumlah (pcs)']);
-                appData.gimmicks.forEach(g => aoa.push([g.name, Number(g.qty) || 0]));
+
+                // 7. Bagian GIMMICK YANG KELUAR
+                aoa.push(['GIMMICK YANG KELUAR', 'Jumlah']);
+                appData.gimmicks.forEach(g => {
+                    aoa.push([g.name, Number(g.qty) || 0]);
+                });
 
                 aoa.push([]);
-                aoa.push(['CATATAN STORE']);
-                aoa.push(['Kendala di Store', appData.notes.kendala || '-']);
-                aoa.push(['Input / Masukan', appData.notes.input || '-']);
-                aoa.push(['Promo Kompetitif', appData.notes.promo || '-']);
+
+                // 8. Bagian catatan
+                aoa.push(['Kenda Di store', appData.notes.kendala || '']);
+                aoa.push(['Input :', appData.notes.input || '']);
+                aoa.push(['Promo Kompetitif', appData.notes.promo || '']);
 
                 const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-                // Atur lebar kolom agar rapi saat dibuka di Excel
+                // Format angka #,##0 pada Harga, Subtotal, dan Total Transaksi
+                numFmtCells.forEach(pos => {
+                    const addr = XLSX.utils.encode_cell(pos);
+                    if (ws[addr]) ws[addr].z = '#,##0';
+                });
+
+                // Atur lebar kolom Excel agar rapi dan tidak terpotong
                 ws['!cols'] = [
-                    { wch: 6 },  // No
-                    { wch: 22 }, // Kategori
-                    { wch: 20 }, // Produk
-                    { wch: 12 }, // Stok Awal
-                    { wch: 12 }, // Terjual
-                    { wch: 18 }, // Harga
-                    { wch: 20 }, // Total
-                    { wch: 12 }  // Stok Akhir
+                    { wch: 32 },
+                    { wch: 16 },
+                    { wch: 18 },
+                    { wch: 22 }
                 ];
 
                 XLSX.utils.book_append_sheet(wb, ws, 'Laporan Selling');
                 const safeStore = (appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_');
-                const fileName = `Laporan_Selling_${safeStore}_${appData.header.date || 'Export'}.xlsx`;
-                XLSX.writeFile(wb, fileName);
-                showToast('File Excel (.xlsx) dengan rumus berhasil diunduh!');
+                XLSX.writeFile(wb, `Laporan_Selling_${safeStore}.xlsx`);
+                showToast('File Excel (.xlsx) berhasil diunduh!');
             } catch (e) {
                 console.error(e);
                 showToast('Gagal mengekspor Excel', 'error');
@@ -776,36 +791,42 @@
         function exportToCSV() {
             try {
                 const rows = [
-                    ['LAPORAN SELLING HARIAN SPG'],
-                    ['Nama SPG', appData.header.spg],
-                    ['Store', appData.header.store],
-                    ['Tanggal', formatTanggalIndo(appData.header.date)],
+                    ['Nama Spg :', appData.header.spg],
+                    ['Store :', appData.header.store],
+                    ['Hari / Tanggal :', formatIndonesianDate(appData.header.date)],
                     [],
-                    ['No', 'Kategori', 'Produk/Ukuran', 'Stok Awal', 'Terjual', 'Harga Satuan', 'Total Penjualan', 'Stok Akhir']
+                    ['STOCK AWAL'],
+                    ['Produk / Ukuran', 'Jumlah']
                 ];
-
-                let no = 1;
                 appData.categories.forEach(cat => {
-                    cat.items.forEach(item => {
-                        const start = Number(item.stockStart) || 0;
-                        const sold = Number(item.sold) || 0;
-                        const price = Number(item.price) || 0;
-                        rows.push([no++, cat.name, item.size, start, sold, price, sold * price, start - sold]);
+                    rows.push([cat.name]);
+                    cat.items.forEach(i => rows.push([i.size, i.stockStart]));
+                });
+
+                rows.push([], ['SELLING'], ['Produk / Ukuran', 'Qty', 'Harga Satuan', 'Subtotal (Rp)']);
+                let grandTotal = 0;
+                appData.categories.forEach(cat => {
+                    rows.push([cat.name]);
+                    cat.items.forEach(i => {
+                        const sub = getItemSubtotal(i);
+                        grandTotal += sub;
+                        rows.push([i.size, i.sold, i.price, sub]);
                     });
                 });
 
-                rows.push([]);
-                rows.push(['SAMPLING KELUAR', 'Qty']);
+                rows.push([], ['STOCK AKHIR'], ['Produk / Ukuran', 'Sisa Stock']);
+                appData.categories.forEach(cat => {
+                    rows.push([cat.name]);
+                    cat.items.forEach(i => rows.push([i.size, (Number(i.stockStart) || 0) - (Number(i.sold) || 0)]));
+                });
+
+                rows.push([], ['TOTAL TRANSAKSI :', '', '', grandTotal]);
+                rows.push([], ['SAMPLING yang KELUAR', 'Jumlah']);
                 appData.sampling.forEach(s => rows.push([s.label, s.qty]));
-
-                rows.push([]);
-                rows.push(['GIMMICK KELUAR', 'Qty']);
+                rows.push([], ['GIMMICK YANG KELUAR', 'Jumlah']);
                 appData.gimmicks.forEach(g => rows.push([g.name, g.qty]));
-
-                rows.push([]);
-                rows.push(['CATATAN STORE', 'Isi']);
-                rows.push(['Kendala di Store', appData.notes.kendala]);
-                rows.push(['Input', appData.notes.input]);
+                rows.push([], ['Kenda Di store', appData.notes.kendala]);
+                rows.push(['Input :', appData.notes.input]);
                 rows.push(['Promo Kompetitif', appData.notes.promo]);
 
                 const csvContent = '\uFEFF' + rows.map(r =>
@@ -816,7 +837,7 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `Laporan_Selling_${(appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_')}_${appData.header.date}.csv`;
+                a.download = `Laporan_Selling_${(appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_')}.csv`;
                 a.click();
                 URL.revokeObjectURL(url);
                 showToast('File CSV berhasil diunduh!');
@@ -827,14 +848,10 @@
         }
 
         // ============================================================
-        // 7. BUILD TEMPLATE PDF & PRINT A4 PROFESIONAL
+        // 7. BUILD TEMPLATE PDF & PRINT A4
         // ============================================================
         function buildPDFTemplate() {
-            let totalRp = 0;
-            let totalSold = 0;
-            let totalStockStart = 0;
-            let totalStockEnd = 0;
-
+            let totalRp = 0, totalSold = 0, totalStockStart = 0, totalStockEnd = 0;
             let tableRowsHTML = '';
             let no = 1;
 
@@ -851,7 +868,7 @@
                     const start = Number(item.stockStart) || 0;
                     const sold = Number(item.sold) || 0;
                     const price = Number(item.price) || 0;
-                    const sub = sold * price;
+                    const sub = getItemSubtotal(item);
                     const end = start - sold;
 
                     totalRp += sub;
@@ -889,20 +906,18 @@
             `).join('');
 
             document.getElementById('print-area').innerHTML = `
-                <!-- Kop Laporan -->
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
                     <div>
                         <h1 style="margin:0; font-size:20px; font-weight:800; color:#0f172a; letter-spacing:-0.5px;">LAPORAN SELLING HARIAN SPG</h1>
                         <p style="margin:2px 0 0; font-size:10px; color:#64748b;">Dokumen Resmi Rekap Penjualan, Stok, Sampling & Gimmick</p>
                     </div>
                     <div style="text-align:right; font-size:10px; color:#334155;">
-                        <div><strong>Nama SPG:</strong> ${appData.header.spg || '-'}</div>
+                        <div><strong>Nama Spg:</strong> ${appData.header.spg || '-'}</div>
                         <div><strong>Store:</strong> ${appData.header.store || '-'}</div>
-                        <div><strong>Tanggal:</strong> ${formatTanggalIndo(appData.header.date)}</div>
+                        <div><strong>Hari / Tanggal:</strong> ${formatIndonesianDate(appData.header.date)}</div>
                     </div>
                 </div>
 
-                <!-- Tabel Utama -->
                 <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
                     <thead>
                         <tr style="background-color:#0f172a; color:#ffffff;">
@@ -912,16 +927,14 @@
                             <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Stok Awal</th>
                             <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Terjual</th>
                             <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Harga (Rp)</th>
-                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Total (Rp)</th>
+                            <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Subtotal (Rp)</th>
                             <th style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">Stok Akhir</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        ${tableRowsHTML}
-                    </tbody>
+                    <tbody>${tableRowsHTML}</tbody>
                     <tfoot>
                         <tr style="background-color:#ecfdf5; font-weight:800;">
-                            <td colspan="3" style="padding:6px 8px; border:1px solid #0f172a; font-size:10px; text-align:right; color:#0f172a;">TOTAL KESELURUHAN</td>
+                            <td colspan="3" style="padding:6px 8px; border:1px solid #0f172a; font-size:10px; text-align:right;">TOTAL TRANSAKSI</td>
                             <td style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right;">${totalStockStart}</td>
                             <td style="padding:6px; border:1px solid #0f172a; font-size:10px; text-align:right; color:#0369a1;">${totalSold}</td>
                             <td style="padding:6px; border:1px solid #0f172a; font-size:10px;"></td>
@@ -931,39 +944,36 @@
                     </tfoot>
                 </table>
 
-                <!-- Sampling & Gimmick -->
                 <div style="display:flex; gap:12px; margin-bottom:12px;">
                     <div style="width:28%;">
-                        <div style="font-size:10px; font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">Sampling Keluar</div>
+                        <div style="font-size:10px; font-weight:700; margin-bottom:4px; text-transform:uppercase;">Sampling Keluar</div>
                         <div style="display:flex; flex-direction:column; gap:4px;">${samplingHTML}</div>
                     </div>
                     <div style="width:72%;">
-                        <div style="font-size:10px; font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">Gimmick Keluar</div>
+                        <div style="font-size:10px; font-weight:700; margin-bottom:4px; text-transform:uppercase;">Gimmick Keluar</div>
                         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">${gimmickHTML}</div>
                     </div>
                 </div>
 
-                <!-- Catatan Store -->
-                <div style="border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; margin-bottom:24px; background-color:#f8fafc;">
-                    <div style="font-size:10px; font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">Catatan Store</div>
+                <div style="border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; margin-bottom:20px; background-color:#f8fafc;">
+                    <div style="font-size:10px; font-weight:700; margin-bottom:4px; text-transform:uppercase;">Catatan Store</div>
                     <div style="font-size:9.5px; color:#334155; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
-                        <div><strong>Kendala di Store:</strong><br>${appData.notes.kendala || '-'}</div>
-                        <div><strong>Input / Masukan:</strong><br>${appData.notes.input || '-'}</div>
+                        <div><strong>Kenda Di store:</strong><br>${appData.notes.kendala || '-'}</div>
+                        <div><strong>Input :</strong><br>${appData.notes.input || '-'}</div>
                         <div><strong>Promo Kompetitif:</strong><br>${appData.notes.promo || '-'}</div>
                     </div>
                 </div>
 
-                <!-- Tanda Tangan -->
                 <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:10px; text-align:center;">
                     <div style="width:180px;">
                         <div>Dilaporkan oleh,</div>
-                        <div style="height:50px;"></div>
+                        <div style="height:48px;"></div>
                         <div style="border-top:1px solid #0f172a; padding-top:4px; font-weight:700;">${appData.header.spg || 'SPG'}</div>
                         <div style="font-size:9px; color:#64748b;">SPG</div>
                     </div>
                     <div style="width:180px;">
                         <div>Mengetahui,</div>
-                        <div style="height:50px;"></div>
+                        <div style="height:48px;"></div>
                         <div style="border-top:1px solid #0f172a; padding-top:4px; font-weight:700;">( ............................ )</div>
                         <div style="font-size:9px; color:#64748b;">Supervisor / Store Manager</div>
                     </div>
@@ -977,15 +987,13 @@
             const safeStore = (appData.header.store || 'Store').replace(/[^a-zA-Z0-9]/g, '_');
             const opt = {
                 margin: [8, 8, 8, 8],
-                filename: `Laporan_Selling_${safeStore}_${appData.header.date}.pdf`,
+                filename: `Laporan_Selling_${safeStore}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
             showToast('Menyiapkan file PDF...');
-            html2pdf().set(opt).from(element).save().then(() => {
-                showToast('File PDF berhasil diunduh!');
-            });
+            html2pdf().set(opt).from(element).save().then(() => showToast('File PDF berhasil diunduh!'));
         }
 
         function printBrowser() {
@@ -993,8 +1001,8 @@
             window.print();
         }
 
-        // Inisialisasi saat halaman dimuat
         window.addEventListener('DOMContentLoaded', renderAll);
     </script>
 </body>
 </html>
+```
